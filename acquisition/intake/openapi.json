@@ -1,0 +1,92 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HOUZEY public enquiry API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/public/v1/receipt": {
+      "get": {
+        "operationId": "findEnquiryReceipt",
+        "description": "Initialises the host-only browser receipt cookie and returns the most recent eligible acknowledgement for the browser. Supply the submission key to retrieve an exact acknowledgement. Receipt lookup is available for seven days.",
+        "parameters": [{ "name": "X-Enquiry-Key", "in": "header", "schema": { "$ref": "#/components/schemas/SubmissionKey" } }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Receipt" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/public/v1/enquiries": {
+      "post": {
+        "operationId": "receiveEnquiry",
+        "description": "Submits one enquiry from the site's origin. Initialise the browser cookie with the receipt GET before submitting. Retry an uncertain submission using the original key and identical JSON bytes.",
+        "parameters": [{ "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/SubmissionKey" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Enquiry" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Receipt" },
+          "201": { "$ref": "#/components/responses/Receipt" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "410": { "$ref": "#/components/responses/Error" },
+          "413": { "$ref": "#/components/responses/Error" },
+          "415": { "$ref": "#/components/responses/Error" },
+          "428": { "$ref": "#/components/responses/Error" },
+          "429": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Receipt": {
+        "description": "A public acknowledgement, or null when there is no eligible browser receipt.",
+        "content": { "application/json": { "schema": {
+          "type": "object", "required": ["receipt"], "additionalProperties": false,
+          "properties": { "receipt": { "oneOf": [{ "$ref": "#/components/schemas/Receipt" }, { "type": "null" }] } }
+        } } }
+      },
+      "Error": {
+        "description": "An actionable enquiry error. Field messages are present when validation identifies fields to correct.",
+        "content": { "application/json": { "schema": {
+          "type": "object", "required": ["error"], "additionalProperties": false,
+          "properties": { "error": { "type": "string" }, "fields": { "type": "object", "additionalProperties": { "type": "string" } } }
+        } } }
+      }
+    },
+    "schemas": {
+      "SubmissionKey": { "type": "string", "pattern": "^[A-Za-z0-9_-]{16,100}$" },
+      "RequestType": { "type": "string", "enum": ["walkthrough", "quote", "pilot"] },
+      "Receipt": {
+        "type": "object", "additionalProperties": false, "required": ["reference", "receivedAt", "requestType"],
+        "properties": {
+          "reference": { "type": "string", "pattern": "^HZ-[A-F0-9]{24}$" },
+          "receivedAt": { "type": "string", "format": "date-time" },
+          "requestType": { "$ref": "#/components/schemas/RequestType" }
+        }
+      },
+      "Enquiry": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "contact", "role", "unitBand", "requestType", "noticeVersion", "noticeAccepted"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 90 },
+          "contact": { "type": "string", "maxLength": 160, "description": "One work email address or phone number." },
+          "role": { "type": "string", "enum": ["agency", "owner-operator"] },
+          "unitBand": { "type": "string", "enum": ["1-20", "21-50", "51-100", "101-250", "251-500", "501+", "unsure"] },
+          "requestType": { "$ref": "#/components/schemas/RequestType" },
+          "noticeVersion": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,60}$" },
+          "noticeAccepted": { "const": true },
+          "process": { "type": "string", "maxLength": 500 },
+          "goals": { "type": "string", "maxLength": 500 },
+          "source": { "enum": [null, "home", "pricing", "agency", "owner-operator", "contact", "walkthrough", "pilot", "demo", "agency-close", "owner-close", "reviewer", "tenant", "owner-portal", "portfolio", "repair", "team", "explore"] }
+        }
+      }
+    }
+  }
+}

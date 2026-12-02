@@ -1,0 +1,21 @@
+[Unit]
+Description=HOUZEY isolated Acacia demo
+After=network.target
+
+[Service]
+Type=simple
+User=houzey-demo
+Group=houzey-demo
+UMask=0077
+WorkingDirectory=/opt/houzey-acquisition/current
+EnvironmentFile=/etc/houzey-acquisition/demo.env
+ExecStart=/usr/bin/node acquisition/demo/server.mjs
+Restart=on-failure
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/houzey-acquisition/demo
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-public/
+dist-demo/
+dist-acquisition/
+.houzey-acquisition/
+.env
+.env.*
+!.env.example
+.openai/
+*.log
+.houzey-local/
+.houzey-demo/
+

@@ -1,0 +1,5339 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HOUZEY ERP working API",
+    "version": "0.6.0",
+    "description": "Working v0.6 API. The same API paths are available under /api/pilot for compatibility. JSON command input fields are mapped by action in x-command-inputs. Nested read-only projections expose working shapes by role and stage. See docs/API.md in the handoff for rules and field scope."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "PrivateHostedIdentity": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Runtime"
+    },
+    {
+      "name": "Identity"
+    },
+    {
+      "name": "Properties"
+    },
+    {
+      "name": "Books"
+    },
+    {
+      "name": "Operations"
+    },
+    {
+      "name": "Knowledge"
+    }
+  ],
+  "paths": {
+    "/live": {
+      "get": {
+        "tags": [
+          "Runtime"
+        ],
+        "operationId": "getLiveness",
+        "summary": "Check process health",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "up"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "Runtime"
+        ],
+        "operationId": "getReadiness",
+        "summary": "Check the required database schema",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "ready"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required schema unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "getSession",
+        "summary": "Get the signed-in account",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/properties": {
+      "get": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "listProperties",
+        "summary": "List accessible properties",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PropertySummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "createProperty",
+        "summary": "Create a property",
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PropertySetup"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/properties/{propertyId}": {
+      "get": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "getProperty",
+        "summary": "Read property detail and filed register",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PropertyId"
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Properties"
+        ],
+        "operationId": "updateProperty",
+        "summary": "Update pre-book property setup",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PropertyEdit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/properties/{propertyId}/books": {
+      "post": {
+        "tags": [
+          "Books"
+        ],
+        "operationId": "openFirstBook",
+        "summary": "Open the first reporting month",
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirstBook"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspace": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "getWorkspace",
+        "summary": "Read scoped properties, work and alerts",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "getPortfolio",
+        "summary": "Read portfolio, documents and report data",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Portfolio"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+              "examples": [
+                "2026-06"
+              ]
+            }
+          },
+          {
+            "name": "property",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/properties/{propertyId}/operations": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "getOperations",
+        "summary": "Read the role-specific property projection",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operations"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PropertyId"
+          }
+        ]
+      }
+    },
+    "/api/v1/properties/{propertyId}/operations/rent-roll": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "generateRentRoll",
+        "summary": "Generate canonical rent roll from the register",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CSVSource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+              "examples": [
+                "2026-06"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/properties/{propertyId}/operations/{action}": {
+      "post": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "runOperation",
+        "summary": "Run a versioned property operation",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationEffect"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PropertyId"
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "unit-save",
+                "import-register",
+                "lease-create",
+                "lease-renew",
+                "lease-move-out",
+                "move-out-review",
+                "draft-grant",
+                "grant-activate",
+                "grant-revoke",
+                "grant-assign-units",
+                "settings-save",
+                "repair-create",
+                "repair-update",
+                "field-note",
+                "payment-enquiry",
+                "payment-evidence",
+                "payment-decision",
+                "expense-create",
+                "expense-decision",
+                "expense-resubmit",
+                "thread-create",
+                "thread-reply",
+                "thread-read",
+                "notice-draft",
+                "notice-send",
+                "alert-read"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionedCommand"
+              }
+            }
+          }
+        },
+        "x-command-inputs": {
+          "unit-save": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "block": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 65
+              },
+              "rent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              }
+            },
+            "required": [
+              "code",
+              "rent"
+            ]
+          },
+          "import-register": {
+            "type": "object",
+            "dependentRequired": {
+              "csv": [
+                "period"
+              ]
+            },
+            "properties": {
+              "csv": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string",
+                "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+                "examples": [
+                  "2026-06"
+                ]
+              }
+            }
+          },
+          "lease-create": {
+            "type": "object",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 90
+              },
+              "contact": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "sw"
+                ]
+              },
+              "start": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+              },
+              "end": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rent": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000000000
+              },
+              "water": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              },
+              "deposit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              },
+              "dueDay": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 28
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "unit",
+              "name",
+              "contact",
+              "locale",
+              "start",
+              "rent",
+              "dueDay",
+              "reference"
+            ]
+          },
+          "lease-renew": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+              },
+              "end": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rent": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000000000
+              },
+              "water": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              },
+              "deposit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              },
+              "dueDay": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 28
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "start"
+            ]
+          },
+          "lease-move-out": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "id",
+              "date",
+              "note"
+            ]
+          },
+          "move-out-review": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "id",
+              "note"
+            ]
+          },
+          "draft-grant": {
+            "type": "object",
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "role": {
+                      "const": "tenant"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "scope"
+                  ]
+                }
+              }
+            ],
+            "properties": {
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "manager",
+                  "finance",
+                  "desk",
+                  "caretaker",
+                  "tenant",
+                  "owner",
+                  "delegate"
+                ]
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "subject",
+              "name",
+              "role"
+            ]
+          },
+          "grant-activate": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "grant-revoke": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "grant-assign-units": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "id",
+              "units"
+            ]
+          },
+          "settings-save": {
+            "type": "object",
+            "properties": {
+              "instructions": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "instructionsSw": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          },
+          "repair-create": {
+            "type": "object",
+            "description": "Staff and field actors supply the unit. Tenant scope comes from the grant.",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "urgent"
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "detail",
+              "priority"
+            ]
+          },
+          "repair-update": {
+            "type": "object",
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "assigned"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "assignee"
+                  ]
+                }
+              }
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "new",
+                  "assigned",
+                  "in_progress",
+                  "done",
+                  "closed"
+                ]
+              },
+              "assignee": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "tenantNote": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ]
+          },
+          "field-note": {
+            "type": "object",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "Reading",
+                  "Inspection",
+                  "Handover"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "unit",
+              "kind",
+              "note"
+            ]
+          },
+          "payment-enquiry": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000000000
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "date",
+              "amount",
+              "reference"
+            ]
+          },
+          "payment-evidence": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000000000
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "tenancy": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "date",
+              "amount",
+              "reference",
+              "tenancy"
+            ]
+          },
+          "payment-decision": {
+            "type": "object",
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "decision": {
+                      "const": "verified"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "book",
+                    "receipt"
+                  ]
+                }
+              }
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "unconfirmed"
+                ]
+              },
+              "reply": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "book": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "receipt": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "decision",
+              "reply"
+            ]
+          },
+          "expense-create": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000000000
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "repair": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "title",
+              "amount",
+              "reference"
+            ]
+          },
+          "expense-decision": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "returned"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "id",
+              "decision",
+              "note"
+            ]
+          },
+          "expense-resubmit": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000000000
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "amount"
+            ]
+          },
+          "thread-create": {
+            "type": "object",
+            "properties": {
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "to",
+              "title",
+              "body"
+            ]
+          },
+          "thread-reply": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "id",
+              "body"
+            ]
+          },
+          "thread-read": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "notice-draft": {
+            "type": "object",
+            "properties": {
+              "tenancy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "sw"
+                ]
+              }
+            },
+            "required": [
+              "tenancy",
+              "title",
+              "body",
+              "locale"
+            ]
+          },
+          "notice-send": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "alert-read": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        }
+      }
+    },
+    "/api/v1/work-queue": {
+      "get": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "listQueue",
+        "summary": "Read book and procedure work",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueueTask"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/work-queue/seen": {
+      "post": {
+        "tags": [
+          "Operations"
+        ],
+        "operationId": "markQueueSeen",
+        "summary": "Mark a current derived notification read",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkQueueSeen"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "operationId": "listBooks",
+        "summary": "Read scoped books",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Books"
+        ],
+        "operationId": "createBookWithProperty",
+        "summary": "Open a book and property through the compatibility path",
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityBook"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{bookId}": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "operationId": "getBook",
+        "summary": "Read a reporting book and proof",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BookId"
+          }
+        ]
+      }
+    },
+    "/api/v1/books/{bookId}/commands/{action}": {
+      "post": {
+        "tags": [
+          "Books"
+        ],
+        "operationId": "runBookCommand",
+        "summary": "Run a versioned book command",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BookId"
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rent-roll",
+                "archive-rent-roll",
+                "issue-bills",
+                "bank",
+                "paybill",
+                "record-statement-row",
+                "assign-payment",
+                "apply-held-credit",
+                "remove-credit-application",
+                "prepare-close",
+                "return-close",
+                "approve-close",
+                "confirm-payout",
+                "add-reviewer",
+                "remove-reviewer",
+                "start-next-month"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionedCommand"
+              }
+            }
+          }
+        },
+        "x-command-inputs": {
+          "rent-roll": {
+            "$ref": "#/components/schemas/CSVSource"
+          },
+          "archive-rent-roll": {
+            "type": "object",
+            "properties": {
+              "confirm": {
+                "const": true
+              }
+            },
+            "required": [
+              "confirm"
+            ]
+          },
+          "issue-bills": {
+            "type": "object",
+            "properties": {
+              "confirm": {
+                "const": true
+              }
+            },
+            "required": [
+              "confirm"
+            ]
+          },
+          "bank": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 120,
+                "pattern": "\\.[cC][sS][vV]$"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "csv": {
+                "type": "string",
+                "description": "Canonical UTF-8 CSV text. The server enforces a 64,000-byte limit."
+              },
+              "opening": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              },
+              "closing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              }
+            },
+            "required": [
+              "name",
+              "source",
+              "csv",
+              "opening",
+              "closing"
+            ]
+          },
+          "paybill": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 120,
+                "pattern": "\\.[cC][sS][vV]$"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "csv": {
+                "type": "string",
+                "description": "Canonical UTF-8 CSV text. The server enforces a 64,000-byte limit."
+              },
+              "opening": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              },
+              "closing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              }
+            },
+            "required": [
+              "name",
+              "source",
+              "csv",
+              "opening",
+              "closing"
+            ]
+          },
+          "record-statement-row": {
+            "type": "object",
+            "description": "Reference is required for non-credit movements. Original transaction key is required for reversals.",
+            "properties": {
+              "rail": {
+                "type": "string",
+                "enum": [
+                  "bank",
+                  "paybill"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "credit",
+                  "deposit_credit",
+                  "deposit_refund_debit",
+                  "reversal_debit"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": -100000000000,
+                "maximum": 100000000000
+              },
+              "original": {
+                "type": "string",
+                "minLength": 1
+              },
+              "time": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "opening": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              },
+              "closing": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000000
+              },
+              "confirm": {
+                "const": true
+              }
+            },
+            "required": [
+              "rail",
+              "type",
+              "key",
+              "date",
+              "amount",
+              "source",
+              "opening",
+              "closing",
+              "confirm"
+            ]
+          },
+          "assign-payment": {
+            "type": "object",
+            "properties": {
+              "rail": {
+                "type": "string",
+                "enum": [
+                  "bank",
+                  "paybill"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220
+              },
+              "tenancy": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "rail",
+              "key",
+              "reference",
+              "reason"
+            ]
+          },
+          "apply-held-credit": {
+            "type": "object",
+            "properties": {
+              "tenancy": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000000000
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220
+              }
+            },
+            "required": [
+              "tenancy",
+              "amount",
+              "reason"
+            ]
+          },
+          "remove-credit-application": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "prepare-close": {
+            "type": "object",
+            "properties": {
+              "confirm": {
+                "const": true
+              }
+            },
+            "required": [
+              "confirm"
+            ]
+          },
+          "return-close": {
+            "type": "object"
+          },
+          "approve-close": {
+            "type": "object",
+            "properties": {
+              "confirm": {
+                "const": true
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "confirm",
+              "digest"
+            ]
+          },
+          "confirm-payout": {
+            "type": "object",
+            "properties": {
+              "confirm": {
+                "const": true
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "upload": {
+                "$ref": "#/components/schemas/CSVSource"
+              }
+            },
+            "required": [
+              "confirm",
+              "key"
+            ]
+          },
+          "add-reviewer": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "required": [
+              "subject"
+            ]
+          },
+          "remove-reviewer": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180
+              }
+            },
+            "required": [
+              "subject"
+            ]
+          },
+          "start-next-month": {
+            "type": "object",
+            "properties": {
+              "confirm": {
+                "const": true
+              }
+            },
+            "required": [
+              "confirm"
+            ]
+          }
+        }
+      }
+    },
+    "/api/v1/books/{bookId}/evidence/{eventId}": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "operationId": "downloadEvidence",
+        "summary": "Download original authorised evidence",
+        "responses": {
+          "200": {
+            "description": "Original evidence attachment.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Attachment with the evidence filename."
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BookId"
+          },
+          {
+            "$ref": "#/components/parameters/EvidenceId"
+          }
+        ]
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "tags": [
+          "Knowledge"
+        ],
+        "operationId": "searchWorkspace",
+        "summary": "Search authorised evidence and records",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Search"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/learning": {
+      "get": {
+        "tags": [
+          "Knowledge"
+        ],
+        "operationId": "getLearning",
+        "summary": "Read progress for current guide and tour versions",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Learning"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "operationId": "saveLearning",
+        "summary": "Save account progress",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Learning"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningMutation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{bookId}/procedures": {
+      "get": {
+        "tags": [
+          "Knowledge"
+        ],
+        "operationId": "listProcedures",
+        "summary": "Read scoped agency book procedures",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Procedure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BookId"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "operationId": "createProcedure",
+        "summary": "Create a procedure draft",
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Procedure"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BookId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedureDraft"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{bookId}/procedures/{procedureId}": {
+      "post": {
+        "tags": [
+          "Knowledge"
+        ],
+        "operationId": "updateProcedure",
+        "summary": "Transition a reviewed procedure revision",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Procedure"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, search or retry key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Trusted signed-in identity required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient authority or invalid origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record or route unavailable in current scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict, stale revision or operation state changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds 200,000 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Application JSON required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Domain input validation or reconciliation blocker.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected application error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BookId"
+          },
+          {
+            "$ref": "#/components/parameters/ProcedureId"
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedureMutation"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "PrivateHostedIdentity": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "oai-authenticated-user-id",
+        "description": "Verified identity supplied by the trusted private hosting boundary. Application users sign in through the host. Local dev and rehearsal runners supply loopback test identity."
+      }
+    },
+    "parameters": {
+      "PropertyId": {
+        "name": "propertyId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "BookId": {
+        "name": "bookId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "ProcedureId": {
+        "name": "procedureId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "EvidenceId": {
+        "name": "eventId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "Origin": {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        },
+        "description": "Origin of the signed-in application. Required for JSON mutations."
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16,100}$",
+          "examples": [
+            "0d2e519b-c0d3-4641-b2a5-a356a3afc753"
+          ]
+        },
+        "description": "Reuse the same key and body when recovering an uncertain command result."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "details": {}
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PropertySetup": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "propertyCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "owner_managed",
+              "agency_managed"
+            ]
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "mandate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "bankAlias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "paybillAlias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "feeBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "property",
+          "propertyCode",
+          "mode",
+          "operator",
+          "owner",
+          "mandate",
+          "bankAlias",
+          "paybillAlias"
+        ]
+      },
+      "PropertySummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "maker",
+              "reviewer"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/PropertySetup"
+          },
+          "bookCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "latestPeriod": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+                "examples": [
+                  "2026-06"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "role",
+          "config",
+          "bookCount",
+          "latestPeriod"
+        ]
+      },
+      "PropertyDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "maker",
+              "reviewer"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/PropertySetup"
+          },
+          "bookCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "latestPeriod": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+                "examples": [
+                  "2026-06"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "books": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookSummary"
+            }
+          },
+          "register": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "role",
+          "config",
+          "bookCount",
+          "latestPeriod",
+          "books",
+          "register"
+        ]
+      },
+      "PropertyEdit": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "input": {
+            "$ref": "#/components/schemas/PropertySetup"
+          }
+        },
+        "required": [
+          "version",
+          "input"
+        ]
+      },
+      "FirstBook": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "examples": [
+              "2026-06"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "period"
+        ]
+      },
+      "CompatibilityBook": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "propertyCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "owner_managed",
+              "agency_managed"
+            ]
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "mandate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "bankAlias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "paybillAlias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "feeBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "examples": [
+              "2026-06"
+            ]
+          }
+        },
+        "required": [
+          "property",
+          "propertyCode",
+          "mode",
+          "operator",
+          "owner",
+          "mandate",
+          "bankAlias",
+          "paybillAlias",
+          "period"
+        ]
+      },
+      "BookConfig": {
+        "type": "object",
+        "properties": {
+          "property": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "propertyCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "owner_managed",
+              "agency_managed"
+            ]
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "mandate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "bankAlias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "paybillAlias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "feeBps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "examples": [
+              "2026-06"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+          },
+          "next": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "property",
+          "propertyCode",
+          "mode",
+          "operator",
+          "owner",
+          "mandate",
+          "bankAlias",
+          "paybillAlias",
+          "feeBps",
+          "period",
+          "start",
+          "cutoff",
+          "next"
+        ]
+      },
+      "BookSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "maker",
+              "reviewer"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "owner_managed",
+              "agency_managed"
+            ]
+          },
+          "property": {
+            "type": "string",
+            "minLength": 1
+          },
+          "propertyCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "examples": [
+              "2026-06"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "rent_review",
+              "issued",
+              "review",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "propertyId",
+          "version",
+          "role",
+          "mode",
+          "property",
+          "propertyCode",
+          "period",
+          "stage"
+        ]
+      },
+      "Book": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "maker",
+              "reviewer"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "rent_review",
+              "issued",
+              "review",
+              "closed"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/BookConfig"
+          },
+          "rentFile": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issued": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statements": {
+            "type": "object"
+          },
+          "assignments": {
+            "type": "object"
+          },
+          "candidate": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "close": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payout": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opening": {
+            "type": "object"
+          },
+          "successor": {
+            "type": "object"
+          },
+          "creditApplications": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Proof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audit": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "reviewers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            }
+          },
+          "blockerCodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "paymentTargets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "propertyId",
+          "version",
+          "role",
+          "stage",
+          "config",
+          "rentFile",
+          "issued",
+          "statements",
+          "assignments",
+          "candidate",
+          "close",
+          "payout",
+          "proof",
+          "audit",
+          "reviewers",
+          "blockerCodes"
+        ]
+      },
+      "Proof": {
+        "type": "object",
+        "properties": {
+          "bills": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "refunds": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "reversals": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "appliedCredit": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "journal": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "outstandingBills": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "tenantHolds": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "remittances": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pendingPayouts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cash": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rail": {
+                  "enum": [
+                    "bank",
+                    "paybill"
+                  ]
+                },
+                "ledger": {
+                  "type": "integer"
+                },
+                "external": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opening": {
+                  "type": "integer"
+                },
+                "difference": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "evidence": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "rail",
+                "ledger",
+                "external",
+                "difference"
+              ]
+            }
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "billed": {
+                "type": "integer"
+              },
+              "due": {
+                "type": "integer"
+              },
+              "received": {
+                "type": "integer"
+              },
+              "rent": {
+                "type": "integer"
+              },
+              "water": {
+                "type": "integer"
+              },
+              "deposit": {
+                "type": "integer"
+              },
+              "credit": {
+                "type": "integer"
+              },
+              "protected": {
+                "type": "integer"
+              },
+              "bank": {
+                "type": "integer"
+              },
+              "paybill": {
+                "type": "integer"
+              },
+              "fee": {
+                "type": "integer"
+              },
+              "feePaid": {
+                "type": "integer"
+              },
+              "feeOutstanding": {
+                "type": "integer"
+              },
+              "repairs": {
+                "type": "integer"
+              },
+              "available": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "billed",
+              "due",
+              "received",
+              "rent",
+              "water",
+              "deposit",
+              "credit",
+              "protected",
+              "bank",
+              "paybill",
+              "fee",
+              "feePaid",
+              "feeOutstanding",
+              "repairs",
+              "available"
+            ]
+          }
+        },
+        "required": [
+          "bills",
+          "receipts",
+          "cash",
+          "issues",
+          "blockers",
+          "journal",
+          "totals"
+        ]
+      },
+      "VersionedCommand": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "input": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "CSVSource": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 120,
+            "pattern": "\\.[cC][sS][vV]$"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "csv": {
+            "type": "string",
+            "description": "Canonical UTF-8 CSV text. The server enforces a 64,000-byte limit."
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "csv"
+        ]
+      },
+      "Workspace": {
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "operator",
+                    "manager",
+                    "finance",
+                    "desk",
+                    "caretaker",
+                    "tenant",
+                    "owner",
+                    "delegate"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "role"
+              ]
+            }
+          },
+          "staff": {
+            "type": "boolean"
+          },
+          "books": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "financeTasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueTask"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "properties",
+          "staff",
+          "books",
+          "financeTasks",
+          "tasks",
+          "activity",
+          "alerts"
+        ]
+      },
+      "Portfolio": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "examples": [
+              "2026-06"
+            ]
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+              "examples": [
+                "2026-06"
+              ]
+            }
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "billed": {
+                "type": "integer"
+              },
+              "received": {
+                "type": "integer"
+              },
+              "collected": {
+                "type": "integer"
+              },
+              "due": {
+                "type": "integer"
+              },
+              "protected": {
+                "type": "integer"
+              },
+              "available": {
+                "type": "integer"
+              },
+              "repairs": {
+                "type": "integer"
+              },
+              "rent": {
+                "type": "integer"
+              },
+              "water": {
+                "type": "integer"
+              },
+              "deposits": {
+                "type": "integer"
+              },
+              "credit": {
+                "type": "integer"
+              },
+              "agencyFee": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "billed",
+              "received",
+              "collected",
+              "due",
+              "protected",
+              "available",
+              "repairs",
+              "rent",
+              "water",
+              "deposits",
+              "credit",
+              "agencyFee"
+            ]
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "arrears": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "occupancy": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "books": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "approved": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "period",
+          "periods",
+          "properties",
+          "totals",
+          "receipts",
+          "arrears",
+          "occupancy",
+          "statements",
+          "documents",
+          "books",
+          "trend",
+          "approved"
+        ]
+      },
+      "Operations": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "property": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "operator",
+              "manager",
+              "finance",
+              "desk",
+              "caretaker",
+              "tenant",
+              "owner",
+              "delegate"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "owner_managed",
+              "agency_managed"
+            ]
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "tenancies": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "repairs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "fieldNotes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "enquiries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "settings": {
+            "type": "object"
+          },
+          "finance": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grants": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "filed": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "postedExpenses": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "property",
+          "role",
+          "mode",
+          "units",
+          "tenancies",
+          "repairs",
+          "alerts",
+          "fieldNotes",
+          "enquiries",
+          "expenses",
+          "deliveries",
+          "threads",
+          "people",
+          "settings"
+        ]
+      },
+      "OperationEffect": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "summary": {
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "summary",
+          "target"
+        ]
+      },
+      "QueueTask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "book",
+              "procedure"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bookId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "propertyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "property": {
+            "type": "string",
+            "minLength": 1
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+            "examples": [
+              "2026-06"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "maker",
+              "reviewer"
+            ]
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "since",
+          "bookId",
+          "propertyId",
+          "property",
+          "period",
+          "version",
+          "role"
+        ]
+      },
+      "MarkQueueSeen": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "QueueRead": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "read": {
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "read"
+        ]
+      },
+      "Search": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "book",
+                    "bill",
+                    "receipt",
+                    "evidence",
+                    "unit",
+                    "tenancy",
+                    "repair",
+                    "thread",
+                    "enquiry"
+                  ]
+                },
+                "bookId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "period": {
+                  "type": "string",
+                  "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+                  "examples": [
+                    "2026-06"
+                  ]
+                },
+                "section": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "propertyId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "view": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "property",
+                "kind"
+              ]
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "results",
+          "more"
+        ]
+      },
+      "Learning": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "snoozedUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "position",
+          "completed",
+          "snoozedUntil"
+        ]
+      },
+      "LearningMutation": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "advance",
+              "postpone"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "position",
+          "action"
+        ]
+      },
+      "Procedure": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "in_review",
+              "published"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publication": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 6000
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "title",
+                  "body",
+                  "at"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "status",
+          "title",
+          "body",
+          "updatedAt",
+          "reviewNote",
+          "publication"
+        ]
+      },
+      "ProcedureDraft": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body"
+        ]
+      },
+      "ProcedureMutation": {
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "save"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "title",
+                "body"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "return"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "note"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "save",
+              "submit",
+              "return",
+              "publish",
+              "revise"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "action",
+          "revision"
+        ]
+      }
+    }
+  }
+}

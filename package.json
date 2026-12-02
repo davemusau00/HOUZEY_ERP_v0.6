@@ -1,0 +1,33 @@
+{
+  "name": "houzey-erp",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env node_modules/vite/bin/vite.js",
+    "build": "vite build && node scripts/build-worker.mjs",
+    "start": "node --env-file-if-exists=.env scripts/start.mjs",
+    "working:local": "npm start",
+    "rehearse": "node scripts/rehearse.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "npm test && npm run build && node scripts/smoke.mjs",
+    "build:public": "node acquisition/site/build.mjs",
+    "build:demo": "node acquisition/demo/build.mjs && node acquisition/demo/seed.mjs",
+    "build:acquisition": "npm run build:public && npm run build:demo",
+    "preview:acquisition": "node acquisition/preview.mjs",
+    "verify:acquisition": "node acquisition/verify.mjs",
+    "package:acquisition": "node acquisition/package.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.2.8",
+    "@fontsource/instrument-serif": "5.2.8",
+    "lucide-react": "0.468.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7",
+    "vite": "7.3.1"
+  }
+}

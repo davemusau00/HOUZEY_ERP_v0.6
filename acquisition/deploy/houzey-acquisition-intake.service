@@ -1,0 +1,21 @@
+[Unit]
+Description=HOUZEY public enquiries and private staff queue
+After=network.target
+
+[Service]
+Type=simple
+User=houzey-intake
+Group=houzey-intake
+UMask=0077
+WorkingDirectory=/opt/houzey-acquisition/current
+EnvironmentFile=/etc/houzey-acquisition/intake.env
+ExecStart=/usr/bin/node acquisition/intake/start.mjs
+Restart=on-failure
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/houzey-acquisition/intake
+
+[Install]
+WantedBy=multi-user.target

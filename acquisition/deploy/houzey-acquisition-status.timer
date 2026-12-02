@@ -1,0 +1,9 @@
+[Unit]
+Description=Observe HOUZEY acquisition readiness once per minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target

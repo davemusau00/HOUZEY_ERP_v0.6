@@ -1,0 +1,15 @@
+[Unit]
+Description=Observe HOUZEY acquisition readiness
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=houzey-status
+Group=houzey-status
+WorkingDirectory=/opt/houzey-acquisition/current
+EnvironmentFile=/etc/houzey-acquisition/status.env
+ExecStart=/usr/bin/node acquisition/deploy/status.mjs
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/houzey-acquisition/status

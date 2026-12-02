@@ -1,0 +1,92 @@
+[
+  {
+    "asset": "agency-close.webp",
+    "source": "HOUZEY ERP 0.6.0",
+    "version": "acacia-2026-06-v1",
+    "scenario": "tenant",
+    "actor": "Agency operator",
+    "period": "2026-06",
+    "capturedAt": "2026-12-01T11:59:32.799Z",
+    "statement": "OS-ACACIA-202606",
+    "route": "/?book=0bc56c67-913e-40e5-a05f-d27bd7747a5a&section=close",
+    "viewport": {
+      "width": 1280,
+      "height": 850
+    },
+    "width": 898,
+    "height": 518,
+    "caption": "Approved June Acacia statement showing KSh 40,400 bank cash and KSh 16,400 payable."
+  },
+  {
+    "asset": "tenant-balance.webp",
+    "source": "HOUZEY ERP 0.6.0",
+    "version": "acacia-2026-06-v1",
+    "scenario": "tenant",
+    "actor": "Tenant",
+    "period": "2026-06",
+    "capturedAt": "2026-12-01T11:59:33.895Z",
+    "statement": "OS-ACACIA-202606",
+    "route": "/?view=portal&scope=75d014d7-fa9c-4543-bfe7-b86e150960d2&tab=Balance",
+    "viewport": {
+      "width": 390,
+      "height": 820
+    },
+    "width": 358,
+    "height": 217,
+    "caption": "Tenant Balance showing zero due, KSh 20,000 deposit and KSh 2,600 credit."
+  },
+  {
+    "asset": "unit-register.webp",
+    "source": "HOUZEY ERP 0.6.0",
+    "version": "acacia-2026-06-v1",
+    "scenario": "tenant",
+    "actor": "Agency operator",
+    "period": "2026-06",
+    "capturedAt": "2026-12-01T11:59:34.853Z",
+    "statement": "OS-ACACIA-202606",
+    "route": "/?property=75d014d7-fa9c-4543-bfe7-b86e150960d2",
+    "viewport": {
+      "width": 1280,
+      "height": 850
+    },
+    "width": 898,
+    "height": 221,
+    "caption": "Filed Acacia Unit B04 tenancy register for June 2026."
+  },
+  {
+    "asset": "issued-rent.webp",
+    "source": "HOUZEY ERP 0.6.0",
+    "version": "acacia-2026-06-v1",
+    "scenario": "tenant",
+    "actor": "Agency operator",
+    "period": "2026-06",
+    "capturedAt": "2026-12-01T11:59:35.854Z",
+    "statement": "OS-ACACIA-202606",
+    "route": "/?book=0bc56c67-913e-40e5-a05f-d27bd7747a5a&section=documents",
+    "viewport": {
+      "width": 1280,
+      "height": 850
+    },
+    "width": 898,
+    "height": 391,
+    "caption": "June Acacia issued bill and approved receipts."
+  },
+  {
+    "asset": "reconciliation.webp",
+    "source": "HOUZEY ERP 0.6.0",
+    "version": "acacia-2026-06-v1",
+    "scenario": "tenant",
+    "actor": "Agency operator",
+    "period": "2026-06",
+    "capturedAt": "2026-12-01T11:59:36.810Z",
+    "statement": "OS-ACACIA-202606",
+    "route": "/?book=0bc56c67-913e-40e5-a05f-d27bd7747a5a&section=reconciliation",
+    "viewport": {
+      "width": 1280,
+      "height": 850
+    },
+    "width": 898,
+    "height": 309,
+    "caption": "June BookView reconciliation showing Bank and PayBill proofs at cutoff."
+  }
+]
